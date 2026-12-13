@@ -58,14 +58,16 @@ def database(request):
         raise HTTPException(503, "Journal unavailable. Please retry.")
     try:
         with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row,
-                             connect_timeout=10, options="-c statement_timeout=12000",
+                             connect_timeout=10,
                              sslrootcert=os.getenv("PGSSLROOTCERT", "/etc/ssl/certs/ca-certificates.crt"),
                              sslmode="verify-full") as db:
+            db.execute("SET LOCAL statement_timeout = '12s'")
             yield db
     except psycopg.errors.UniqueViolation:
         raise HTTPException(409, "Choose a different username.") from None
     except psycopg.Error as exc:
-        print("Journal error", type(exc).__name__, exc.sqlstate)
+        reason = next((tag for tag in ("certificate","password authentication failed","timeout","resolve","requires","SSL","channel binding","unsupported","does not exist","endpoint","invalid","permission denied") if tag in str(exc)), "other")
+        print("Journal error", type(exc).__name__, exc.sqlstate, reason)
         raise HTTPException(503, "Could not confirm the journal update. Please retry.") from None
     finally:
         slots.release()
@@ -177,4 +179,3 @@ def append(entries: list[Entry], request: Request):
         if any(e.model_dump() != by_id.get(e.id) for e in entries):
             raise HTTPException(409, "An existing set has different details. Your original is unchanged.")
         return result
-
