@@ -1,0 +1,123 @@
+.explore { --body:#807e73; --muscle:#ffb17f; font-size:.9rem }
+[data-theme=light] .explore { --body:#bdb6a7; --muscle:#98391d }
+.explore small { display:block; font:500 .8rem/1.5 Manrope Variable,sans-serif; color:var(--quiet); letter-spacing:0 }
+.explore p { line-height:1.55; margin:14px 0 }
+.explore button[aria-pressed=true] { color:var(--accent-text); background:var(--active); border-color:var(--accent) }
+.finder { display:flex; gap:12px; align-items:center; border-radius:12px; background:var(--field); border:1px solid var(--line); padding:0 16px; color:var(--quiet) }
+.finder:focus-within { border-color:var(--accent) }
+.finder input { width:100%; min-width:0; height:54px; color:var(--ink); border:0; background:none; outline:none; font-size:1rem }
+.filters,.actions,.picker,.lineup,.target { display:flex; gap:9px; align-items:center }
+.filters { flex-wrap:wrap; margin:16px 0 24px }
+.filters select { max-width:100%; font-size:.84rem }
+.muscles,.moves,.covers { display:grid; gap:16px; grid-template-columns:repeat(6,minmax(0,1fr)) }
+.muscles button { background:none; font-size:.86rem; font-weight:650; border-radius:10px; padding:10px 0; border:1px solid transparent; transition:background .2s }
+.muscles button:hover,.square:hover { background:var(--hover) }
+.anatomy { height:116px; overflow:hidden; position:relative; pointer-events:none; mask-image:linear-gradient(transparent,#000 8%,#000 90%,transparent); margin-bottom:6px }
+.rbh-wrapper { position:absolute; top:-18%; width:107px; left:50%; transform:translateX(-50%); height:214px }
+.legs .rbh-wrapper { top:-81% }
+.compact { display:flex; overflow:auto; gap:5px; padding-bottom:6px; scrollbar-width:thin }
+.compact button { min-width:86px; font-size:.76rem }
+.compact .anatomy,.moves .anatomy { height:75px }
+.compact .rbh-wrapper,.moves .rbh-wrapper { width:69px; height:138px }
+.results,.collection { border-top:1px solid var(--line); margin-top:24px; padding-top:22px }
+.results { flex-wrap:wrap }
+.results small { display:inline }
+.results select { max-width:100%; font-size:.83rem }
+.moves { grid-template-columns:repeat(auto-fill,minmax(min(215px,100%),1fr)) }
+.moves article { padding:16px; background:var(--surface); border-radius:12px; display:flex; flex-direction:column }
+.moves header { position:relative }
+.moves header .square { position:absolute; right:-6px; top:-6px }
+.moves strong { margin:8px 0 3px; font-size:1rem }
+.actions { margin-top:auto; padding:9px 0 }
+.actions button { font-size:.79rem }
+.square { width:38px; height:38px; display:grid; place-items:center; background:none; border:0; border-radius:7px; flex-shrink:0 }
+.covers { grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px }
+.covers button { background:none; padding:0; border:0; text-align:left; align-self:start }
+.covers strong { display:flex; justify-content:space-between; align-items:center; gap:4px; font-size:1.08rem; margin:13px 0 4px }
+.poster { position:relative; overflow:hidden; aspect-ratio:1.95; border-radius:10px; color:#22221c; container-type:inline-size }
+.poster svg { position:absolute; inset:0; width:100%; height:100%; transition:transform .5s ease }
+.covers button:hover svg { transform:scale(1.08) rotate(5deg) }
+.poster span,.poster b { position:absolute; left:7% }
+.poster span { font:520 29cqw/1 var(--display); top:10%; letter-spacing:-.09em }
+.poster b { font-size:3.4cqw; letter-spacing:.11em; text-transform:uppercase; bottom:18% }
+body:has(dialog[open]) { overflow:hidden }
+.explore dialog { background:var(--paper); color:var(--ink); border:1px solid var(--line); width:min(560px,95vw); max-width:95vw; max-height:90dvh; border-radius:16px; padding:clamp(14px,4vw,28px); overflow-wrap:anywhere }
+.explore dialog::backdrop { background:#090a08b8; backdrop-filter:blur(5px) }
+.explore summary { cursor:pointer; font-weight:700; padding:15px 0 }
+.explore summary small { margin:4px 0 0 18px }
+.explore details,.entry { border-top:1px solid var(--line) }
+.wide,.today { width:100%; margin:12px 0; max-width:100% }
+.session,.journal-form label { min-width:0; overflow-wrap:anywhere }
+.journal-form select { width:100% }
+.picker { margin:16px 0 }
+.picker label,.picker select,.target label { flex:1; min-width:0 }
+.picker input,.target input { display:block; width:100%; margin-top:6px; padding:9px; border-radius:7px; border:1px solid var(--edge); background:var(--field); color:var(--ink); font-size:.95rem }
+.lineup { padding:7px 0; gap:4px }
+.lineup>:first-child { margin-right:auto; white-space:normal; text-align:left }
+.lineup .secondary { padding-inline:9px }
+.target { align-items:end; padding-bottom:12px }
+.target button { min-height:41px }
+.explore dialog .filters button { white-space:normal; max-width:100%; overflow-wrap:anywhere }
+@media(max-width:1050px) { .muscles { gap:4px } .covers {gap:13px} }
+@media(max-width:860px) {
+  .sidebar { display:grid; grid-template-columns:1fr auto; grid-template-areas:"brand theme" "nav nav" }
+  .appearance {grid-area:theme}
+  .sidebar nav { grid-area:nav; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)) }
+  .sidebar nav button { flex-direction:column; justify-content:center; padding:3px 0; gap:4px; font-size:clamp(.56rem,2.5vw,.78rem) }
+  .sidebar nav svg {width:17px;height:17px}
+}
+@media(max-width:690px) {
+  .explore .page-heading { flex-wrap:wrap; gap:8px }
+  .explore .page-heading h1 { font-size:2.32rem }
+  .explore .page-heading button { padding-inline:10px }
+  .muscles { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .muscles button { font-size:.76rem }
+  .anatomy { height:96px }
+  .rbh-wrapper { width:88px; height:176px }
+  .moves,.covers { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+  .covers button:only-child { grid-column:1/-1 }
+  .covers button:nth-child(3) { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; column-gap:12px; align-items:end }
+  .covers button:nth-child(3) .poster {grid-row:span 2}
+  .covers button:nth-child(3) small {align-self:start}
+  .covers strong,.moves strong { font-size:.92rem }
+  .covers small,.moves small { font-size:.74rem }
+  .moves article { padding:10px }
+  .moves button { font-size:.73rem; padding-inline:3px }
+  .actions { gap:4px; flex-wrap:wrap }
+  .filters select { flex:1; min-width:40%; font-size:.78rem }
+  .target {gap:5px}
+  .target button {padding-inline:6px}
+  .lineup .square {width:32px}
+}
+@media(max-width:370px){.sidebar {padding-inline:5px}.sidebar nav {gap:0}.explore .page-heading h1{font-size:2rem}}
+
+.explore .finder { flex-direction:row }
+.muscles { position:relative }
+.legs .rbh-wrapper { top:-86% }
+.poster svg { mask-image:linear-gradient(to right, transparent 37%,black 44%) }
+.target .text-button {font-size:.73rem}
+@media(max-width:365px){ .target { flex-wrap:wrap } .target label { min-width:54px } }
+.explore label.finder { display:flex; gap:12px }
+.open-photo { display:block; background:#e8e7e2; width:100%; overflow:hidden; border:0; padding:0; border-radius:8px; position:relative }
+.demonstration { display:block; width:100%; aspect-ratio:1; object-fit:contain; background:white }
+.generated { background-size:302% 302%; background-repeat:no-repeat }
+.moves header .square,.synthetic { background:#181915ea; color:#fff8e6; right:5px; top:5px; border-radius:7px }
+.synthetic { position:absolute; top:auto; bottom:5px; padding:3px 6px; font-size:.65rem }
+.actions { flex-wrap:wrap; gap:4px 8px }
+.guide-photos { display:flex; gap:6px; margin:16px 0 8px; justify-content:center }
+.guide-photos > * { width:calc(50% - 3px); border-radius:8px }
+.guide-photos .generated { width:min(100%,320px) }
+.explore dialog h3 { margin-top:20px }
+.explore dialog ol { padding-left:22px; line-height:1.6 }
+.explore dialog li { padding-left:4px; margin:8px 0 }
+.explore dialog li::marker { font-weight:bold; color:var(--accent-text) }
+.moves article { min-width:0; overflow-wrap:anywhere }
+.moves .primary,.moves .secondary {white-space:normal}
+@media(max-width:690px){.moves header .square { width:31px; height:31px } .moves article .open-photo { padding:0 } }
+img.demonstration { aspect-ratio:3/2; background:var(--rail) }
+.guide-photos img.demonstration { aspect-ratio:auto; height:auto; object-fit:contain; align-self:center }
+@media(max-width:540px) {
+  .guide-photos { flex-direction:column; align-items:center }
+  .guide-photos img.demonstration { width:100%; max-height:25dvh }
+}
+

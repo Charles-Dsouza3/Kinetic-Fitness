@@ -1,0 +1,326 @@
+{
+  "unit": "video",
+  "athlete_disjoint": false,
+  "feature_version": "world-angles-v1",
+  "inference_hz": 10,
+  "window_frames": 24,
+  "stride_frames": 12,
+  "labels": [
+    "biceps_curl",
+    "shoulder_press"
+  ],
+  "inventory": [
+    {
+      "video": "New LSTM/backup/curl_incorrect_1.mp4",
+      "exercise": "biceps_curl",
+      "group": "curl_incorrect_1",
+      "frames": 76,
+      "windows": 5
+    },
+    {
+      "video": "New LSTM/backup/curl_incorrect_2.mp4",
+      "exercise": "biceps_curl",
+      "group": "curl_incorrect_2",
+      "frames": 61,
+      "windows": 4
+    },
+    {
+      "video": "New LSTM/backup/press_incorrect_1.mp4",
+      "exercise": "shoulder_press",
+      "group": "press_incorrect_1",
+      "frames": 119,
+      "windows": 8
+    },
+    {
+      "video": "New LSTM/backup/press_incorrect_2.mp4",
+      "exercise": "shoulder_press",
+      "group": "press_incorrect_2",
+      "frames": 82,
+      "windows": 5
+    },
+    {
+      "video": "New LSTM/videos/curl_correct_1.mp4",
+      "exercise": "biceps_curl",
+      "group": "curl_correct_1",
+      "frames": 119,
+      "windows": 8
+    },
+    {
+      "video": "New LSTM/videos/curl_correct_10.mp4",
+      "exercise": "biceps_curl",
+      "group": "curl_correct_10",
+      "frames": 51,
+      "windows": 3
+    },
+    {
+      "video": "New LSTM/videos/curl_correct_2.mp4",
+      "exercise": "biceps_curl",
+      "group": "curl_correct_2",
+      "frames": 31,
+      "windows": 1
+    },
+    {
+      "video": "New LSTM/videos/curl_correct_3.mp4",
+      "exercise": "biceps_curl",
+      "group": "curl_correct_3",
+      "frames": 97,
+      "windows": 7
+    },
+    {
+      "video": "New LSTM/videos/curl_correct_4.mp4",
+      "exercise": "biceps_curl",
+      "group": "curl_correct_4",
+      "frames": 90,
+      "windows": 6
+    },
+    {
+      "video": "New LSTM/videos/curl_correct_5.webm",
+      "exercise": "biceps_curl",
+      "group": "curl_correct_5",
+      "frames": 110,
+      "windows": 8
+    },
+    {
+      "video": "New LSTM/videos/curl_correct_6.webm",
+      "exercise": "biceps_curl",
+      "group": "curl_correct_6",
+      "frames": 210,
+      "windows": 16
+    },
+    {
+      "video": "New LSTM/videos/curl_correct_7.mp4",
+      "exercise": "biceps_curl",
+      "group": "curl_correct_7",
+      "frames": 313,
+      "windows": 25
+    },
+    {
+      "video": "New LSTM/videos/curl_correct_8.mp4",
+      "exercise": "biceps_curl",
+      "group": "curl_correct_8",
+      "frames": 193,
+      "windows": 15
+    },
+    {
+      "video": "New LSTM/videos/curl_correct_9.mp4",
+      "exercise": "biceps_curl",
+      "group": "curl_correct_9",
+      "frames": 136,
+      "windows": 10
+    },
+    {
+      "video": "New LSTM/videos/press_correct_1.mp4",
+      "exercise": "shoulder_press",
+      "group": "press_correct_1",
+      "frames": 96,
+      "windows": 7
+    },
+    {
+      "video": "New LSTM/videos/press_correct_10.webm",
+      "exercise": "shoulder_press",
+      "group": "press_correct_10",
+      "frames": 60,
+      "windows": 4
+    },
+    {
+      "video": "New LSTM/videos/press_correct_11.webm",
+      "exercise": "shoulder_press",
+      "group": "press_correct_11",
+      "frames": 208,
+      "windows": 16
+    },
+    {
+      "video": "New LSTM/videos/press_correct_12.webm",
+      "exercise": "shoulder_press",
+      "group": "press_correct_12",
+      "frames": 116,
+      "windows": 8
+    },
+    {
+      "video": "New LSTM/videos/press_correct_13.webm",
+      "exercise": "shoulder_press",
+      "group": "press_correct_13",
+      "frames": 101,
+      "windows": 7
+    },
+    {
+      "video": "New LSTM/videos/press_correct_14.webm",
+      "exercise": "shoulder_press",
+      "group": "press_correct_14",
+      "frames": 198,
+      "windows": 15
+    },
+    {
+      "video": "New LSTM/videos/press_correct_2.mp4",
+      "exercise": "shoulder_press",
+      "group": "press_correct_2",
+      "frames": 110,
+      "windows": 8
+    },
+    {
+      "video": "New LSTM/videos/press_correct_3.mp4",
+      "exercise": "shoulder_press",
+      "group": "press_correct_3",
+      "frames": 110,
+      "windows": 8
+    },
+    {
+      "video": "New LSTM/videos/press_correct_4.mp4",
+      "exercise": "shoulder_press",
+      "group": "press_correct_4",
+      "frames": 236,
+      "windows": 16
+    },
+    {
+      "video": "New LSTM/videos/press_correct_5.mp4",
+      "exercise": "shoulder_press",
+      "group": "press_correct_5",
+      "frames": 221,
+      "windows": 17
+    },
+    {
+      "video": "New LSTM/videos/press_correct_6.mp4",
+      "exercise": "shoulder_press",
+      "group": "press_correct_6",
+      "frames": 110,
+      "windows": 8
+    },
+    {
+      "video": "New LSTM/videos/press_correct_7.mp4",
+      "exercise": "shoulder_press",
+      "group": "press_correct_7",
+      "frames": 120,
+      "windows": 9
+    },
+    {
+      "video": "New LSTM/videos/press_correct_8.webm",
+      "exercise": "shoulder_press",
+      "group": "press_correct_8",
+      "frames": 213,
+      "windows": 16
+    },
+    {
+      "video": "New LSTM/videos/press_correct_9.webm",
+      "exercise": "shoulder_press",
+      "group": "press_correct_9",
+      "frames": 195,
+      "windows": 15
+    }
+  ],
+  "train": [
+    "New LSTM/videos/press_correct_8.webm",
+    "New LSTM/videos/curl_correct_7.mp4",
+    "New LSTM/videos/curl_correct_1.mp4",
+    "New LSTM/videos/curl_correct_8.mp4",
+    "New LSTM/videos/press_correct_3.mp4",
+    "New LSTM/videos/curl_correct_9.mp4",
+    "New LSTM/videos/curl_correct_3.mp4",
+    "New LSTM/backup/press_incorrect_1.mp4",
+    "New LSTM/videos/press_correct_2.mp4",
+    "New LSTM/videos/curl_correct_6.webm",
+    "New LSTM/backup/curl_incorrect_2.mp4",
+    "New LSTM/videos/press_correct_5.mp4",
+    "New LSTM/backup/curl_incorrect_1.mp4",
+    "New LSTM/videos/press_correct_10.webm",
+    "New LSTM/backup/press_incorrect_2.mp4",
+    "New LSTM/videos/press_correct_4.mp4",
+    "New LSTM/videos/press_correct_7.mp4",
+    "New LSTM/videos/press_correct_6.mp4",
+    "New LSTM/videos/press_correct_13.webm"
+  ],
+  "test": [
+    "New LSTM/videos/curl_correct_10.mp4",
+    "New LSTM/videos/press_correct_1.mp4",
+    "New LSTM/videos/press_correct_9.webm",
+    "New LSTM/videos/press_correct_11.webm",
+    "New LSTM/videos/curl_correct_5.webm",
+    "New LSTM/videos/press_correct_12.webm",
+    "New LSTM/videos/press_correct_14.webm",
+    "New LSTM/videos/curl_correct_2.mp4",
+    "New LSTM/videos/curl_correct_4.mp4"
+  ],
+  "predictions": [
+    {
+      "video": "New LSTM/videos/curl_correct_10.mp4",
+      "label": "biceps_curl",
+      "prediction": "biceps_curl"
+    },
+    {
+      "video": "New LSTM/videos/press_correct_1.mp4",
+      "label": "shoulder_press",
+      "prediction": "shoulder_press"
+    },
+    {
+      "video": "New LSTM/videos/press_correct_9.webm",
+      "label": "shoulder_press",
+      "prediction": "shoulder_press"
+    },
+    {
+      "video": "New LSTM/videos/press_correct_11.webm",
+      "label": "shoulder_press",
+      "prediction": "biceps_curl"
+    },
+    {
+      "video": "New LSTM/videos/curl_correct_5.webm",
+      "label": "biceps_curl",
+      "prediction": "biceps_curl"
+    },
+    {
+      "video": "New LSTM/videos/press_correct_12.webm",
+      "label": "shoulder_press",
+      "prediction": "shoulder_press"
+    },
+    {
+      "video": "New LSTM/videos/press_correct_14.webm",
+      "label": "shoulder_press",
+      "prediction": "biceps_curl"
+    },
+    {
+      "video": "New LSTM/videos/curl_correct_2.mp4",
+      "label": "biceps_curl",
+      "prediction": "biceps_curl"
+    },
+    {
+      "video": "New LSTM/videos/curl_correct_4.mp4",
+      "label": "biceps_curl",
+      "prediction": "biceps_curl"
+    }
+  ],
+  "metrics": {
+    "biceps_curl": {
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1-score": 0.8,
+      "support": 4.0
+    },
+    "shoulder_press": {
+      "precision": 1.0,
+      "recall": 0.6,
+      "f1-score": 0.75,
+      "support": 5.0
+    },
+    "accuracy": 0.7777777777777778,
+    "macro avg": {
+      "precision": 0.8333333333333333,
+      "recall": 0.8,
+      "f1-score": 0.775,
+      "support": 9.0
+    },
+    "weighted avg": {
+      "precision": 0.8518518518518517,
+      "recall": 0.7777777777777778,
+      "f1-score": 0.7722222222222223,
+      "support": 9.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      4,
+      0
+    ],
+    [
+      2,
+      3
+    ]
+  ]
+}

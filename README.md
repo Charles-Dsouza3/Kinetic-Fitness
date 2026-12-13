@@ -1,0 +1,61 @@
+# Kinetic
+
+Kinetic is a React workout dashboard with a Python pose service. It includes 226 exercises across 12 muscle groups, nine editable programs, five rotatable 3D movement demos, a rest timer, and a local training journal with CSV export. Form Lab analyzes a selected exercise from a webcam or a continuous video clip and displays a skeleton overlay, provisional rep counts, elbow angle, last-rep elbow range, and optional voice cues. Use the recommended camera view and keep the active joints visible.
+
+The browser samples frames and sends one JPEG at a time to the same-origin service while analysis runs. The service processes frames in memory. The journal saves set summaries in this browser. The live controls use experimental rules and the separately trained classifier stays in the research workflow.
+
+## Plan a workout
+
+Select a photo or About to read the exercise guide. The 158 two-photo guides use [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) with its license in web/public/exercises. Some images illustrate the base movement with a different grip or setup. The other 68 guides have labeled AI-generated previews. These are visual references and may contain positioning errors. Setup and movement text is in web/src/guides.json. The catalog retains existing workout IDs and groups shared exercises under multiple muscles. Holds and carries use seconds and meters respectively, defaulting to 20 per set. CSV exports separate those values from reps.
+
+Use Exercises to filter by muscle or equipment and bookmark lifts. Add to split immediately adds a default 3 × 10 target to the selected day. Change the numbers and press Save to override it. My split lets you name a plan, add days, move exercises up, and switch among saved plans. Empty a day before removing it. Overview shows the selected day. Journal supports all 226 exercises. The 3D library and Form Lab cover the five original movements only.
+
+Programs offers three levels and filters by goal, equipment, and days per week. Expand days to see sets and reps. Time estimates assume five minutes of setup and 2.5 minutes per set. Use program creates a separate editable copy. These are generic examples. Adjust them to your experience and available equipment. Splits and bookmarks stay in local browser storage on this origin. CSV export covers logged sets only.
+
+Muscle diagrams use react-body-highlighter. See web/public/body-highlighter-license.txt.
+
+## Run locally
+
+Use Python 3.11 and Node 24. From this directory in PowerShell:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+npm.cmd --prefix web ci
+npm.cmd --prefix web run build
+.\.venv\Scripts\python.exe -m uvicorn server:app --host 127.0.0.1 --port 8000
+```
+
+Open [Kinetic on localhost](http://127.0.0.1:8000). A production build, if supplied in the package, can be served directly by Uvicorn. Run Uvicorn from the Kinetic directory. During frontend edits, run `npm.cmd --prefix web run dev` alongside Uvicorn. Vite proxies the API to port 8000.
+
+An existing Windows environment with MediaPipe 0.10.14, NumPy 1.26, FastAPI, Pillow and Uvicorn can run the last command by substituting its Python path.
+
+## Reproduce the training result
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r training/requirements.txt
+.\.venv\Scripts\python.exe training/train.py --archive "D:\GitHub\Form-Correction-System\Form-Correction-System\New LSTM.zip" --out baseline-run
+```
+
+The script selects only the labeled curl and press videos, re-extracts MediaPipe world landmarks, checks exact duplicates, caches angle feature tracks, and creates 2.4-second windows. It trains a shallow Random Forest with recording-level weights and evaluates one prediction per withheld video. For new clips use `--manifest your_manifest.csv` in place of `--archive …`. Paths are relative to the manifest. The manifest trainer groups across exercise classes by athlete and reports its per-video holdout. Use [the training and engineering plan](ROADMAP.md) for separate validation and final test sets before a release. Fixture footage and pose caches are excluded from the deliverable.
+
+[Evaluation](training/evaluation.json) records a 7/9 video result, 0.775 macro-F1, and the exact holdout. Both mistakes were shoulder presses classified as curls. The archive lacks verified athlete identifiers and contains no labeled push-up, pull-up or chest-press clips. It also lacks time-coded rep and form annotations. The supplied joblib artifact was generated here. Only load joblib files from sources you trust.
+
+## Deploy a private beta
+
+```powershell
+docker build -t kinetic-fitness .
+docker run --rm -p 127.0.0.1:8000:8000 kinetic-fitness
+```
+
+The container builds the static dashboard and serves it with the pose API on port 8000. Configure a target with a persistent service, an HTTPS endpoint and platform access control in front of both the site and API. Verify the health endpoint, camera permission, file analysis and browser storage on the rollout device. Keep development servers on localhost. For wider release, move live pose inference to a browser worker and send only opted-in session summaries to the backend.
+
+## Source map
+
+- `web/src/App.jsx` holds dashboard, library, timer and journal flows.
+- `web/src/Movement.jsx` provides playback, scrubbing, and orbit controls for the exercise viewer.
+- `web/src/movementRig.js` defines the Three.js exercise rig, authored movement phases, equipment, and stage. 
+- `web/src/FormLab.jsx` owns camera and video lifecycle, frame sampling and overlays.
+- `web/src/fitness.js` defines exercise configurations and the rep state machine.
+- `server.py` serves the frontend and runs frame-level MediaPipe inference.
+- `training/train.py` extracts pose features, fits the baseline and writes evaluation artifacts.
