@@ -6,3 +6,5 @@ opencv-contrib-python==4.11.0.86
 jax==0.5.3
 jaxlib==0.5.3
 Pillow==12.3.0
+psycopg[binary]==3.2.9
+argon2-cffi==25.1.0

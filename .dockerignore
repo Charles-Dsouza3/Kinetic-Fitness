@@ -12,3 +12,4 @@
 
 !web/public/
 !web/public/**
+!journal.py
