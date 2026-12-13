@@ -1,0 +1,14 @@
+.account,.cloud {background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;color:var(--ink);font-size:.9rem;overflow-wrap:anywhere}
+.account {width:min(94vw,440px);padding:26px}
+.account::backdrop {background:#090a08ba;backdrop-filter:blur(6px)}
+.account form {display:grid;gap:15px}
+.account input {background:var(--field);color:var(--ink);border:1px solid var(--edge);border-radius:7px;padding:11px;width:100%;font-size:1rem}
+.account form div,.cloud-row {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.account code {display:block;padding:16px 10px;background:var(--field);user-select:all;font-size:.86rem;margin:16px 0}
+.account p:not(.notice),.cloud p {color:var(--quiet);line-height:1.5;font-size:.84rem}
+.cloud {margin:0 0 20px}
+.cloud-row div {flex:1;min-width:140px}
+.transfer {margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+.transfer p {margin:6px 0}
+.cloud-row svg {color:var(--accent-text)}
+.cloud .primary {white-space:normal;word-break:break-word}

@@ -1,8 +1,10 @@
 # Kinetic
 
-Kinetic is a React workout dashboard with a Python pose service. It includes 226 exercises across 12 muscle groups, nine editable programs, five rotatable 3D movement demos, a rest timer, and a local training journal with CSV export. Form Lab analyzes a selected exercise from a webcam or a continuous video clip and displays a skeleton overlay, provisional rep counts, elbow angle, last-rep elbow range, and optional voice cues. Use the recommended camera view and keep the active joints visible.
+Kinetic is a React workout dashboard with a Python pose service. It includes 226 exercises across 12 muscle groups, nine editable programs, five rotatable 3D movement demos, a rest timer, and an account-based training journal with CSV export. Form Lab analyzes a selected exercise from a webcam or a continuous video clip and displays a skeleton overlay, provisional rep counts, elbow angle, last-rep elbow range, and optional voice cues. Use the recommended camera view and keep the active joints visible.
 
-The browser samples frames and sends one JPEG at a time to the same-origin service while analysis runs. The service processes frames in memory. The journal saves set summaries in this browser. The live controls use experimental rules and the separately trained classifier stays in the research workflow.
+The browser samples frames and sends one JPEG at a time to the same-origin service while analysis runs. The service processes frames in memory. The journal saves signed-in users’ set summaries to PostgreSQL. The browser holds a secure session cookie. Sign in from Journal with the same username and password on each device. Save the one-time recovery code in a password manager. Resetting a password revokes active sessions and rotates that code.
+
+To bring older data across, use Journal → Import previous sets in each browser profile on the original site. Only import your own sets. This operation clears the old copy after confirming all rows. Browser storage from another origin such as localhost is inaccessible from the public site. Export CSV periodically for an independent copy. The live controls use experimental rules and the separately trained classifier stays in the research workflow.
 
 ## Plan a workout
 
@@ -13,6 +15,10 @@ Use Exercises to filter by muscle or equipment and bookmark lifts. Add to split 
 Programs offers three levels and filters by goal, equipment, and days per week. Expand days to see sets and reps. Time estimates assume five minutes of setup and 2.5 minutes per set. Use program creates a separate editable copy. These are generic examples. Adjust them to your experience and available equipment. Splits and bookmarks stay in local browser storage on this origin. CSV export covers logged sets only.
 
 Muscle diagrams use react-body-highlighter. See web/public/body-highlighter-license.txt.
+
+## Journal deployment
+
+Provision PostgreSQL and a non-owner login called kinetic_app, then apply schema.sql once as the database owner. Set DATABASE_URL on the API service to the direct TLS connection for kinetic_app, and PGSSLROOTCERT to a trusted CA bundle if it differs from /etc/ssl/certs/ca-certificates.crt. Keep secrets out of source control. Use HTTPS. Without a database connection account operations are unavailable and saves never fall back to local storage. Data is scoped by account in the API and by row-level security on kinetic.entries. Protect the database admin account and configure backups according to your retention requirements.
 
 ## Run locally
 
@@ -48,7 +54,7 @@ docker build -t kinetic-fitness .
 docker run --rm -p 127.0.0.1:8000:8000 kinetic-fitness
 ```
 
-The container builds the static dashboard and serves it with the pose API on port 8000. Configure a target with a persistent service, an HTTPS endpoint and platform access control in front of both the site and API. Verify the health endpoint, camera permission, file analysis and browser storage on the rollout device. Keep development servers on localhost. For wider release, move live pose inference to a browser worker and send only opted-in session summaries to the backend.
+The container builds the static dashboard and serves it with the pose API on port 8000. Configure a target with a persistent service, an HTTPS endpoint and platform access control in front of both the site and API. Verify the health endpoint, camera permission, file analysis and journal persistence on the rollout device. Keep development servers on localhost. For wider release, move live pose inference to a browser worker and send only opted-in session summaries to the backend.
 
 ## Source map
 

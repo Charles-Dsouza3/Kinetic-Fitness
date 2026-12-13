@@ -26,7 +26,7 @@ function overlay(canvas, points, w, h) {
 
 const blank={ reps:0, range:null, phase:'Ready', angle:null, cue:'' }
 
-export default function FormLab({ selected, onSelect, onSave }) {
+export default function FormLab({ journal, selected, onSelect, onSave }) {
   const video=useRef(null), canvas=useRef(null), stream=useRef(null), fileUrl=useRef(null), generation=useRef(0)
   const [mode,setMode]=useState(''),[status,setStatus]=useState(''),[data,setData]=useState(blank)
   const [voice,setVoice]=useState(false),[saved,setSaved]=useState(false),[starting,setStarting]=useState(false)
@@ -123,10 +123,8 @@ export default function FormLab({ selected, onSelect, onSave }) {
         <div className="lab-metrics"><div><span>Reps</span><strong>{data.reps}</strong></div><div><span>Elbow</span><strong>{data.angle==null?'—':data.angle+'°'}</strong></div><div><span>Last range</span><strong>{data.range==null?'—':data.range+'°'}</strong></div></div>
         <h2>{data.phase}</h2><p>{data.cue || exercise.tip}</p>
         <p className="detail">Use one continuous clip of the selected exercise. Frames are sent to the pose service while analysis runs.</p>
-        <button className="secondary" disabled={!data.reps||saved||Boolean(mode)} onClick={()=>{onSave({exercise:selected,reps:data.reps,source:'Form Lab'});setSaved(true)}}>{saved?'Saved to journal':'Save set to journal'}</button>
+        <button className="secondary" disabled={journal.busy||!journal.ready||Boolean(mode)||Boolean(journal.user&&(!data.reps||saved))} onClick={async()=>{if(!journal.user){journal.show();return}if(await onSave({exercise:selected,reps:data.reps,source:'Form Lab'}))setSaved(true)}}>{!journal.user?'Sign in to save sets':journal.busy?'Saving…':saved?'Saved to journal':'Save set to journal'}</button>
       </aside>
     </div>
   </section>
 }
-
-

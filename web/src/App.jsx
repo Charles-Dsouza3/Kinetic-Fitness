@@ -1,3 +1,5 @@
+import Account, {JournalStatus} from './Account'
+import {useJournal} from './useJournal'
 import { useEffect, useState } from 'react'
 import { ArrowDownToLine, ArrowRight, ArrowUpRight, BookOpen, CalendarDays, Crosshair, Dumbbell, LayoutGrid, Monitor, NotebookPen, RotateCcw, Timer } from 'lucide-react'
 import FormLab from './FormLab.jsx'
@@ -55,7 +57,7 @@ function PageHeading({ title, children, aside }) {
   return <div className="page-heading"><div><h1>{title}</h1>{children && <p>{children}</p>}</div>{aside}</div>
 }
 
-function Overview({ jump, records, openLab, chosen, tone, planner, update, log, manage }) {
+function Overview({ journal, jump, records, openLab, chosen, tone, planner, update, log, manage }) {
   const split = planner.splits[planner.active]
   const current = split.days[planner.index]
   const [now] = useState(() => Date.now())
@@ -90,11 +92,11 @@ function Overview({ jump, records, openLab, chosen, tone, planner, update, log, 
     </div>
     <section className="week">
       <header className="section-heading"><h2>Last 7 days</h2><button className="text-button" onClick={() => jump('Journal')}>Training journal <ArrowRight size={15} aria-hidden="true" /></button></header>
-      <dl className="stats">
+      {journal.user?<dl className="stats">
         <div><dt>Sets</dt><dd>{recent.length}</dd></div>
         <div><dt>Reps</dt><dd>{recent.reduce((sum, record) => sum + (record.unit ? 0 : record.reps), 0)}</dd></div>
         <div><dt>Exercises</dt><dd>{new Set(recent.map(record => record.exercise)).size}</dd></div>
-      </dl>
+      </dl>:<button className="secondary" onClick={journal.show} disabled={!journal.ready}>Sign in to view activity</button>}
     </section>
   </>
 }
@@ -113,29 +115,31 @@ function Library({ chosen, select, openLab, tone }) {
   </section>
 }
 
-function Journal({ records, onSave, preset }) {
+function Journal({ records, onSave, preset, journal }) {
   const [selection,setSelection]=useState(preset)
   const unit=lookup[selection]?.unit
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
-    onSave({ unit, exercise: fields.get('exercise'), reps: Number(fields.get('reps')), kg: fields.get('kg') === '' ? null : Number(fields.get('kg')), source: 'Manual' })
-    event.currentTarget.reset()
+    const form=event.currentTarget
+    const saved=await onSave({ unit, exercise: fields.get('exercise'), reps: Number(fields.get('reps')), kg: fields.get('kg') === '' ? null : Number(fields.get('kg')), source: 'Manual' })
+    if(saved) form.reset()
   }
   return <section className="tool-page">
     <PageHeading title="Training journal" aside={<button className="secondary" disabled={!records.length} onClick={() => exportJournal(records)}><ArrowDownToLine size={16} aria-hidden="true" /> Export CSV</button>}>Review your sets and log the work you do off camera.</PageHeading>
-    <form className="journal-form" onSubmit={submit}>
+    <JournalStatus key={journal.user?.id} journal={journal}/>
+    {journal.user&&<><form className="journal-form" onSubmit={submit}>
       <label>Exercise<select name="exercise" value={selection} onChange={e=>setSelection(e.target.value)}>{catalog.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
       <label>{{s:'Seconds',m:'Meters'}[unit]||'Reps'}<input key={selection} name="reps" type="number" min="1" max="999" required placeholder="10" /></label>
       <label>Load (kg)<input name="kg" type="number" min="0" max="999" step=".25" placeholder="Optional" /></label>
-      <button className="primary" type="submit">Log set</button>
+      <button className="primary" type="submit" disabled={journal.busy}>{journal.busy?"Saving…":"Log set"}</button>
     </form>
     <div className="journal-results">
       <header className="section-heading"><h2>Logged sets</h2></header>
       {records.length ? <div className="table-scroll"><table><thead><tr>{['Date', 'Exercise', 'Reps / time / distance', 'Load', 'Source'].map(name => <th key={name} scope="col">{name}</th>)}</tr></thead>
         <tbody>{records.map(record => <tr key={record.id}><td>{shortDate.format(new Date(record.at))}</td><td>{findExercise(record.exercise)?.name ?? record.exercise}</td><td>{record.reps}{record.unit}</td><td>{record.kg == null ? '—' : record.kg + ' kg'}</td><td>{record.source}</td></tr>)}</tbody></table></div> :
         <div className="journal-empty"><NotebookPen size={24} aria-hidden="true" /><p>Your first set goes here.</p><small>Log it above or save a completed set from Form Lab.</small></div>}
-    </div>
+    </div></>}
   </section>
 }
 
@@ -154,19 +158,14 @@ export default function App() {
   function study(id){select(id);jump('Library')}
   const [page, setPage] = useState('Overview')
   const [chosen, select] = useState('biceps_curl')
-  const [records, setRecords] = useState(() => readStore('kinetic-journal-v1', []))
+  const journal=useJournal()
+  const {records,save}=journal
   const [storageError, setStorageError] = useState(false)
   useEffect(() => { document.title = page + ' | Kinetic' }, [page])
   function jump(next, editing=false) {
     setManage(editing)
     setPage(next)
     window.scrollTo(0, 0)
-  }
-  function save(record) {
-    const rows = [{ id: crypto.randomUUID(), at: new Date().toISOString(), ...record }, ...records]
-    setRecords(rows)
-    try { localStorage.setItem('kinetic-journal-v1', JSON.stringify(rows)) }
-    catch { setStorageError(true) }
   }
   const openLab = id => { select(id); jump('Form Lab') }
   return <div className="app-shell">
@@ -175,15 +174,17 @@ export default function App() {
       <button className="brand" aria-label="Kinetic home" onClick={() => jump('Overview')}><span className="brand-mark"><Dumbbell size={19} strokeWidth={2.45} aria-hidden="true" /></span>Kinetic</button>
       <nav aria-label="Main navigation">{navs.map(({name, Icon}) => <button key={name} aria-current={page === name ? 'page' : undefined} onClick={() => jump(name)}><Icon size={18} aria-hidden="true" />{name}</button>)}</nav>
       <Appearance preference={appearance.preference} change={appearance.change} />
-      <div className="local"><Monitor size={16} aria-hidden="true" /><span>Splits and journal stored on this device</span></div>
+      <div className="local"><Monitor size={16} aria-hidden="true" /><span>{journal.user?'Journal · '+journal.user.username:'Sign in from Journal to save sets'}</span></div>
     </header>
     <main id="main" tabIndex="-1">
-      {storageError && <p className="notice" role="status">Storage is unavailable. Planner changes may be lost. Export your journal before closing the tab.</p>}
-      {page === 'Overview' && <Overview planner={planner} update={update} log={log} manage={()=>jump("Exercises",true)} jump={jump} records={records} openLab={openLab} chosen={chosen} tone={appearance.tone} />}
-      {page === 'Form Lab' && <FormLab selected={chosen} onSelect={select} onSave={save} />}
+      {storageError && <p className="notice" role="status">Storage is unavailable. Planner changes may be lost.</p>}
+      {journal.open&&<Account journal={journal}/>}
+      {journal.error&&!journal.open&&<p className="notice" role="alert">{journal.error} <button className="text-button" onClick={journal.refresh}>Refresh journal</button></p>}
+      {page === 'Overview' && <Overview journal={journal} planner={planner} update={update} log={log} manage={()=>jump("Exercises",true)} jump={jump} records={records} openLab={openLab} chosen={chosen} tone={appearance.tone} />}
+      {page === 'Form Lab' && <FormLab journal={journal} selected={chosen} onSelect={select} onSave={save} />}
       {page === 'Library' && <Library chosen={chosen} select={select} openLab={openLab} tone={appearance.tone} />}
       {['Exercises','Programs'].includes(page) && <Explore key={page} {...{page,planner,update,jump,log,study,openLab}} editOnLoad={manage}/>}
-      {page === 'Journal' && <Journal preset={preset} records={records} onSave={save} />}
+      {page === 'Journal' && <Journal journal={journal} preset={preset} records={records} onSave={save} />}
     </main>
   </div>
 }
