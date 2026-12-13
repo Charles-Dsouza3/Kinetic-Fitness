@@ -1,8 +1,8 @@
 export const exercises = [
   { id: 'biceps_curl', name: 'Biceps curl', area: 'Arms', equipment: 'Dumbbells', view: 'Side or three-quarter view', tip: 'Keep your upper arms steady as you curl.', countFromTop: false, high: 142, low: 102, fullBody: false },
   { id: 'shoulder_press', name: 'Shoulder press', area: 'Shoulders', equipment: 'Dumbbells', view: 'Front or three-quarter view', tip: 'Keep both arms in view through the press.', countFromTop: false, high: 150, low: 100, fullBody: false },
-  { id: 'pushup', name: 'Push-up', area: 'Chest', equipment: 'Bodyweight', view: 'Side view, full body', tip: 'Keep your shoulders, hips and ankles aligned.', countFromTop: true, high: 150, low: 100, fullBody: true },
-  { id: 'pullup', name: 'Pull-up', area: 'Back', equipment: 'Pull-up bar', view: 'Front or three-quarter view', tip: 'Keep your hands and shoulders in frame.', countFromTop: false, high: 145, low: 85, fullBody: false },
+  { id: 'pushup', name: 'Push-up', area: 'Chest', equipment: 'Bodyweight', view: 'Side view · hands, toes and floor in frame', tip: 'Keep your hands and toes planted as your chest and hips move together.', countFromTop: true, high: 150, low: 100, fullBody: true },
+  { id: 'pullup', name: 'Pull-up', area: 'Back', equipment: 'Pull-up bar', view: 'Front view · bar to feet in frame', tip: 'Keep your grip fixed. Pull up, then lower to a hang.', countFromTop: false, high: 145, low: 85, fullBody: false },
   { id: 'chest_press', name: 'Chest press', area: 'Chest', equipment: 'Bench and dumbbells', view: 'Three-quarter bench view', tip: 'Frame your shoulders and both wrists.', countFromTop: true, high: 150, low: 100, fullBody: false },
 ]
 

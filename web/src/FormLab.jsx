@@ -1,3 +1,4 @@
+import {setup,supportTracker} from './support.js'
 import {curlTracker} from './curl.js'
 import {speech} from './voice.js'
 import { useEffect, useRef, useState } from 'react'
@@ -68,13 +69,16 @@ export default function FormLab({ journal, selected, onSelect, onSave }) {
   }
   useEffect(()=>{
     if(!mode)return
-    const player=video.current,input=document.createElement('canvas'),ctx=input.getContext('2d')
+    const player=video.current,input=document.createElement('canvas')
+    const ctx=input.getContext('2d',{willReadFrequently:Boolean(setup[exercise.id])})
     const abort=new AbortController(),track=createRepTracker(exercise),curl=curlTracker()
     const worker=server?null:new Worker(new URL('./pose.worker.js',import.meta.url),{type:'module'})
+    const support=setup[exercise.id]?supportTracker(exercise.id):null
     let timer,lastTime=-1,filtered=null,previousCue='',cueSince=0,lastVoice=-Infinity,count=0
     let stamp=0,reset=false,now=0
     const schedule=(ms=55)=>{if(!abort.signal.aborted)timer=setTimeout(run,ms)}
-    const fail=()=>{
+    const fail=error=>{
+      if(error)console.warn('On-device tracking:',error.message||String(error))
       if(abort.signal.aborted)return
       clearTimeout(timer)
       setStatus('On-device tracking unavailable. Stop analysis and choose Server to retry.')
@@ -86,24 +90,23 @@ export default function FormLab({ journal, selected, onSelect, onSave }) {
       let stats
       if(exercise.id==='biceps_curl'){
         stats=curl([left,right],now,reset)
+      }else if(support){
+        stats=support(pose.image,[left,right],ctx,now,reset)
       }else{
-        const body=[angle(pose.world,11,23,27),angle(pose.world,12,24,28)].filter(a=>a!==null)
-        const arms=[left,right].filter(a=>a!==null)
-        const observed=arms.length>=(exercise.id==='pushup'?1:2)&&(!exercise.fullBody||body.length)?arms.reduce((a,b)=>a+b,0)/arms.length:null
+        const observed=left!==null&&right!==null?(left+right)/2:null
         if(reset){track(null,now+1000);filtered=null}
         filtered=observed===null?null:filtered===null?observed:.65*observed+.35*filtered
         stats={...track(filtered,now),angle:filtered===null?null:Math.round(filtered),cue:''}
         if(filtered===null)stats.cue='Reframe the camera so the working joints are visible.'
-        else if(exercise.id==='pushup'&&Math.max(...body)<155)stats.cue='Keep your hips in line with your shoulders and ankles.'
-        else if(arms.length===2&&Math.abs(left-right)>26&&exercise.id!=='pushup')stats.cue='Try moving both arms together.'
+        else if(Math.abs(left-right)>26)stats.cue='Try moving both arms together.'
       }
       reset=false
       if(stats.cue!==previousCue){previousCue=stats.cue;cueSince=now}
-      const cue=now-cueSince>=750?stats.cue:''
+      const cue=(support||now-cueSince>=750)?stats.cue:''
       const t=performance.now()
       if(voiceOn.current&&stats.reps>count){
         speaker.say(String(stats.reps),true);lastVoice=t
-      }else if(voiceOn.current&&cue&&t-lastVoice>6500){
+      }else if(voiceOn.current&&cue&&now-cueSince>=750&&t-lastVoice>(support?14500:6500)){
         speaker.say(cue);lastVoice=t
       }
       count=stats.reps
@@ -114,6 +117,10 @@ export default function FormLab({ journal, selected, onSelect, onSave }) {
     player.addEventListener('seeking',seek)
     const run=async()=>{
       if(abort.signal.aborted)return
+      if(player.error||(player.readyState>=2&&(!player.videoWidth||!player.videoHeight))){
+        setStatus(mode==='Video'?'No playable video track. Try an H.264 MP4 or WebM file.':'No camera image. Stop and reconnect the camera.')
+        return
+      }
       if(player.paused||player.readyState<2||player.currentTime===lastTime){schedule();return}
       now=player.currentTime*1000
       reset ||= lastTime>=0&&(player.currentTime<lastTime||player.currentTime-lastTime>.9)
@@ -134,13 +141,17 @@ export default function FormLab({ journal, selected, onSelect, onSave }) {
         const response=await fetch('./api/pose',{method:'POST',signal:abort.signal,headers:{'Content-Type':'image/jpeg'},body:image})
         if(!response.ok)throw new Error()
         analyze(await response.json())
-      }catch{
-        if(worker){fail();return}
+      }catch(error){
+        if(worker){fail(error);return}
         if(!abort.signal.aborted)setStatus('Server tracking interrupted. Retrying…')
       }
       schedule(25)
     }
     const play=()=>{
+      if(support&&voiceOn.current){
+        speaker.say(setup[exercise.id],true)
+        lastVoice=performance.now()
+      }
       if(stream.current)player.srcObject=stream.current
       else player.src=fileUrl.current
       player.play().catch(()=>{if(!abort.signal.aborted)setStatus('Press play to start analyzing your video.')})
@@ -149,7 +160,7 @@ export default function FormLab({ journal, selected, onSelect, onSave }) {
     if(worker){
       worker.onmessage=({data:pose})=>{
         clearTimeout(timer)
-        if(pose.error){fail();return}
+        if(pose.error){fail(pose.error);return}
         if(pose.ready){play();return}
         analyze(pose)
         schedule(32)
@@ -179,8 +190,8 @@ export default function FormLab({ journal, selected, onSelect, onSave }) {
         <label>Exercise<select value={selected} disabled={Boolean(mode)||starting} onChange={e=>{onSelect(e.target.value);setData(blank);setSaved(false)}}>{exercises.map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select></label>
         <label style={{marginTop:12}}>Tracking<select value={server?'server':'local'} disabled={Boolean(mode)||starting} onChange={e=>setServer(e.target.value==='server')}><option value="local">On device</option><option value="server">Server</option></select></label>
         <div className="lab-metrics"><div><span>Reps</span><strong>{data.reps}</strong></div><div><span>{data.side?data.side+' arm':'Elbow'}</span><strong>{data.angle==null?'—':data.angle+'°'}</strong></div><div><span>Last range</span><strong>{data.range==null?'—':data.range+'°'}</strong></div></div>
-        <h2>{data.phase}</h2><p>{data.cue || exercise.tip}</p>
-        <p className="detail">{exercise.id==='biceps_curl'&&'Keep one arm in frame. Start down, curl up, then lower. Alternating arms count separately. '}{server?'Frames are sent to the pose service.':'Frames stay on this device.'}</p>
+        <h2>{data.phase}</h2><p role="status">{data.cue || (!mode&&setup[exercise.id]) || exercise.tip}</p>
+        <p className="detail">{setup[exercise.id]&&'Keep the camera still and level. Hold the start briefly before each set. '}{exercise.id==='biceps_curl'&&'Keep one arm in frame. Start down, curl up, then lower. Alternating arms count separately. '}{server?'Frames are sent to the pose service.':'Frames stay on this device.'}</p>
         <button className="secondary" disabled={journal.busy||!journal.ready||Boolean(mode)||Boolean(journal.user&&(!data.reps||saved))} onClick={async()=>{if(!journal.user){journal.show();return}if(await onSave({exercise:selected,reps:data.reps,source:'Form Lab'}))setSaved(true)}}>{!journal.user?'Sign in to save sets':journal.busy?'Saving…':saved?'Saved to journal':'Save set to journal'}</button>
       </aside>
     </div>
