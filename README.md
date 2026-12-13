@@ -2,7 +2,9 @@
 
 Kinetic is a React workout dashboard with a Python pose service. It includes 226 exercises across 12 muscle groups, nine editable programs, five rotatable 3D movement demos, a rest timer, and an account-based training journal with CSV export. Form Lab analyzes a selected exercise from a webcam or a continuous video clip and displays a skeleton overlay, provisional rep counts, elbow angle, last-rep elbow range, and optional voice cues. Use the recommended camera view and keep the active joints visible.
 
-The browser samples frames and sends one JPEG at a time to the same-origin service while analysis runs. The service processes frames in memory. The journal saves signed-in users’ set summaries to PostgreSQL. The browser holds a secure session cookie. Sign in from Journal with the same username and password on each device. Save the one-time recovery code in a password manager. Resetting a password revokes active sessions and rotates that code.
+Form Lab defaults to on-device MediaPipe Pose Landmarker Lite in a worker. It loads the model from web/public/pose_lite.task (Google MediaPipe pose_landmarker_lite float16 v1) and the runtime from @mediapipe/tasks-vision. Selecting Server before analysis instead sends JPEG frames one at a time to the same-origin pose API for processing in memory. No video frames are stored in the journal.
+
+For curls, keep at least one shoulder, elbow and wrist visible. Begin with that arm down. Curl and return to the start to count a rep. Both arms moving together count once. Alternating curls count per arm. Voice cues use the browser speech engine, with a test button and an audible confirmation when enabled. Run node --test web/curl.test.mjs for tracker checks. The journal saves signed-in users’ set summaries to PostgreSQL. The browser holds a secure session cookie. Sign in from Journal with the same username and password on each device. Save the one-time recovery code in a password manager. Resetting a password revokes active sessions and rotates that code.
 
 To bring older data across, use Journal → Import previous sets in each browser profile on the original site. Only import your own sets. This operation clears the old copy after confirming all rows. Browser storage from another origin such as localhost is inaccessible from the public site. Export CSV periodically for an independent copy. The live controls use experimental rules and the separately trained classifier stays in the research workflow.
 
@@ -54,7 +56,7 @@ docker build -t kinetic-fitness .
 docker run --rm -p 127.0.0.1:8000:8000 kinetic-fitness
 ```
 
-The container builds the static dashboard and serves it with the pose API on port 8000. Configure a target with a persistent service, an HTTPS endpoint and platform access control in front of both the site and API. Verify the health endpoint, camera permission, file analysis and journal persistence on the rollout device. Keep development servers on localhost. For wider release, move live pose inference to a browser worker and send only opted-in session summaries to the backend.
+The container builds the static dashboard and serves it with the pose API on port 8000. Configure a target with a persistent service, an HTTPS endpoint and platform access control in front of both the site and API. Verify the health endpoint, camera permission, file analysis and journal persistence on the rollout device. Keep development servers on localhost. Only saved sets are written to the journal.
 
 ## Source map
 
