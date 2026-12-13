@@ -32,6 +32,26 @@ async def lifespan(app):
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
 
+app.include_router(router)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_input(request, exc):
+    return JSONResponse({"detail": "Check the fields and try again."}, status_code=422)
+
+
+@app.middleware("http")
+async def protect_history(request, call_next):
+    if request.url.path.startswith("/api/journal"):
+        size = request.headers.get("content-length", "0")
+        if not size.isdigit() or len(size)>7 or int(size) > 512000:
+            return JSONResponse({"detail": "Request too large."}, status_code=413)
+    response = await call_next(request)
+    if request.url.path.startswith("/api/journal"):
+        response.headers["Cache-Control"] = "private, no-store"
+    return response
+
+
 @app.get('/api/health')
 def health():
     return {'status': 'ok', 'engine': 'MediaPipe Pose'}
