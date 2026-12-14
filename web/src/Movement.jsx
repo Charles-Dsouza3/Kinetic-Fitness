@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { animate } from 'animejs'
 import { Box, Pause, Play, Rotate3d } from 'lucide-react'
 
-const position = .30
 const duration = 4400
 
 function phaseName(exercise, phase) {
@@ -12,6 +11,7 @@ function phaseName(exercise, phase) {
 }
 
 export default function Movement({ exercise, name, equipment, tone }) {
+  const position = exercise === 'pullup' ? 0 : .30
   const canvas = useRef(null)
   const setRange = useRef(null)
   const pose = useRef(position)

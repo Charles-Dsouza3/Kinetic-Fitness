@@ -17,17 +17,22 @@ export function liftFraction(phase) {
 }
 
 function elbowFor(shoulder, wrist, pole) {
-  const upper = .305, lower = .28
+  const upper = upperLength, lower = forearmLength
   const axis = wrist.clone().sub(shoulder)
-  const distance = Math.min(upper + lower - .003, Math.max(.04, axis.length()))
+  const distance = Math.min(upper + lower, Math.max(.04, axis.length()))
   axis.normalize()
   const along = (upper ** 2 - lower ** 2 + distance ** 2) / (2 * distance)
   const outward = pole.clone().addScaledVector(axis, -pole.dot(axis)).normalize()
   return shoulder.clone().addScaledVector(axis, along).addScaledVector(outward, Math.sqrt(Math.max(0, upper ** 2 - along ** 2)))
 }
 
-function frame(exercise, phase) {
+const barY = 2.088, barZ = .043, gripX = .355
+const upperLength = .305, forearmLength = .28
+const armReach = upperLength + forearmLength
+
+export function frame(exercise, phase) {
   const lift = liftFraction(phase)
+  let shrug = 0
   let hip = point(0, .96, 0), chest = point(0, 1.45, .013), head = point(0, 1.72, .045)
   if (exercise === 'pushup') {
     const tilt = .37 - lift * .335
@@ -39,13 +44,19 @@ function frame(exercise, phase) {
     chest = point(0, .46, .17)
     head = point(0, .48, .42)
   } else if (exercise === 'pullup') {
-    const raise = lift * .36
-    hip = point(0, 1.05 + raise, 0)
-    chest = point(0, 1.54 + raise, .015 + lift * .029)
-    head = point(0, 1.81 + raise, .025 + lift * .018)
+    // Initiate with shoulder depression, then draw the torso behind the bar.
+    const hangY = barY - Math.sqrt(armReach ** 2 - (gripX - .224) ** 2 - .05 ** 2)
+    const pull = lift * lift * (2 - lift)
+    shrug = .035 * (1 - smooth(Math.min(1, lift / .32)))
+    const depth = .05 + .135 * smooth(Math.min(1, lift / .62))
+    const shoulderY = hangY + (barY - .012 - hangY) * pull
+    chest = point(0, shoulderY + .025 - shrug, barZ - depth)
+    const lean = .14 * lift
+    hip = chest.clone().add(point(0, -.49 * Math.cos(lean), .49 * Math.sin(lean)))
+    head = chest.clone().add(point(0, .27, .015))
   }
   const sides = [-1, 1].map(side => {
-    const shoulder = chest.clone().add(point(side * .224, -.025, 0))
+    const shoulder = chest.clone().add(point(side * .224, -.025 + shrug, 0))
     const pelvis = hip.clone().add(point(side * .11, -.017, 0))
     let knee = point(side * .132, .53, .017)
     let foot = point(side * .145, .085, 0)
@@ -68,10 +79,10 @@ function frame(exercise, phase) {
       knee = point(side * .16, .385, -.68)
       foot = point(side * .20, .078, -.75)
     } else {
-      wrist = point(side * .355, 2.087, .04)
-      elbow = elbowFor(shoulder, wrist, point(side * .92, -.74, -.76))
-      knee = pelvis.clone().add(point(side * .021, -.39, -.058))
-      foot = knee.clone().add(point(side * .013, -.37, -.085 - .05 * lift))
+      wrist = point(side * gripX, barY, barZ)
+      elbow = elbowFor(shoulder, wrist, point(side * .38, -1, -.91 + .47 * lift))
+      knee = pelvis.clone().add(point(-side * .025, -.42, .019))
+      foot = knee.clone().add(point(-side * .019, -.42, -.019))
     }
     return { shoulder, pelvis, knee, foot, elbow, wrist }
   })
@@ -193,7 +204,9 @@ function buildFigure(scene) {
   }
   const bar = new Group()
   scene.add(bar)
-  mesh(new BoxGeometry(1.36, .035, .035), equipment, bar).position.set(0, 2.088, .043)
+  const rail = mesh(new CylinderGeometry(.018, .018, 1.36, 24), equipment, bar)
+  rail.rotation.z = Math.PI / 2
+  rail.position.set(0, barY, barZ)
   for (const x of [-.64, .64]) {
     mesh(new BoxGeometry(.035, 2.09, .039), grip, bar).position.set(x, 1.045, .042)
     mesh(new BoxGeometry(.052, .036, .61), equipment, bar).position.set(x, .021, .042)
@@ -220,7 +233,8 @@ function buildFigure(scene) {
       align(limb.sleeve, shoulder, elbow)
       limb.elbow.position.copy(elbow)
       limb.hand.position.copy(wrist)
-      limb.hand.quaternion.copy(limb.lower.quaternion)
+      if (bar.visible) limb.hand.rotation.set(0, 0, Math.PI / 2)
+      else limb.hand.quaternion.copy(limb.lower.quaternion)
       limb.knee.position.copy(knee)
       limb.shoe.position.copy(foot).add(point(0, -.024, id === 'pushup' ? -.028 : .048))
       limb.shoe.rotation.x = id === 'pushup' ? .85 : -.13
@@ -262,8 +276,8 @@ export function mountRig(canvas, exercise, tone) {
   scene.add(shadow)
   const update = buildFigure(scene)
   const flat = exercise === 'pushup' || exercise === 'chest_press'
-  const viewHeight = flat ? 1.55 : exercise === 'pullup' ? 2.56 : 2.11
-  const target = point(0, flat ? .32 : exercise === 'pullup' ? 1.05 : .79, 0)
+  const viewHeight = flat ? 1.55 : exercise === 'pullup' ? 2.76 : 2.11
+  const target = point(0, flat ? .32 : exercise === 'pullup' ? 1.19 : .79, 0)
   function setTone(theme) {
     const dark = theme === 'dark'
     platform.material.color.set(dark ? '#555649' : '#b5aa90')
@@ -273,8 +287,8 @@ export function mountRig(canvas, exercise, tone) {
   setTone(tone)
   function render(phase, orbit) {
     update(exercise, phase)
-    const azimuth = orbit + (flat ? .94 : .66)
-    camera.position.set(4.9 * Math.sin(azimuth), target.y + (flat ? 2.2 : 1.2), 4.9 * Math.cos(azimuth))
+    const azimuth = orbit + (flat ? .94 : exercise === 'pullup' ? .34 : .66)
+    camera.position.set(4.9 * Math.sin(azimuth), target.y + (flat ? 2.2 : exercise === 'pullup' ? .35 : 1.2), 4.9 * Math.cos(azimuth))
     camera.lookAt(target)
     renderer.render(scene, camera)
   }
