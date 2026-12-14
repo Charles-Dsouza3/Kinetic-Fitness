@@ -1,4 +1,4 @@
-:root {
+:root, .app-shell {
   color-scheme: dark;
   font-family: "Manrope Variable", system-ui, sans-serif;
   color: var(--ink);
@@ -36,7 +36,7 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
-:root[data-theme=light] {
+:root[data-kinetic-theme=light], .app-shell[data-kinetic-theme=light] {
   color-scheme: light;
   --paper: #f5f1e9;
   --rail: #faf7ef;
@@ -263,7 +263,7 @@ td { font-size: .86rem; }
   .section-heading .text-button { font-size: .75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: .01ms !important; }
+  *, *::before, *::after { transition-duration: 0s !important; }
 }
 @media (max-width: 372px) {
   .page-heading .date { display: none; }

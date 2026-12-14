@@ -170,7 +170,7 @@ export default function App() {
     window.scrollTo(0, 0)
   }
   const openLab = id => { select(id); jump('Form Lab') }
-  return <div className="app-shell">
+  return <div className="app-shell" data-kinetic-theme={appearance.tone}>
     <a href="#main" className="skip">Skip to main content</a>
     <header className="sidebar">
       <button className="brand" aria-label="Kinetic home" onClick={() => jump('Overview')}><span className="brand-mark"><Dumbbell size={19} strokeWidth={2.45} aria-hidden="true" /></span>Kinetic</button>

@@ -33,16 +33,20 @@ export function useAppearance() {
   const tone = preference === 'system' ? system : preference
 
   useLayoutEffect(() => {
-    document.documentElement.dataset.theme = tone
+    document.documentElement.dataset.kineticTheme = tone
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tone === 'dark' ? '#171816' : '#f5f1e9')
   }, [tone])
 
   useLayoutEffect(() => {
     const sync = event => {
-      if (event.key === storageKey || event.key === null) setPreference(readPreference())
+      if (event.key === storageKey || event.key === null || event.persisted) setPreference(readPreference())
     }
     window.addEventListener('storage', sync)
-    return () => window.removeEventListener('storage', sync)
+    window.addEventListener('pageshow', sync)
+    return () => {
+      window.removeEventListener('storage', sync)
+      window.removeEventListener('pageshow', sync)
+    }
   }, [])
 
   function change(next) {
