@@ -1,3 +1,5 @@
+import MuscleProfile from './MuscleProfile'
+import muscles from './muscles.json'
 import { useState, useRef, useEffect } from 'react'
 import Model from 'react-body-highlighter'
 import { Bookmark, ArrowUpRight, Plus, Check, Search, X, ChevronUp, CalendarDays } from 'lucide-react'
@@ -26,6 +28,21 @@ function Dialog({title,close,children}) {
 }
 
 const normalize = s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')
+const muscleAliases = {
+  'rear delt':'posterior deltoid','front delt':'anterior deltoid','side delt':'lateral deltoid',
+  'upper pec':'upper chest','lower pec':'lower chest','pec':'pectoralis major'
+}
+function matchesExercise(e,query) {
+  const profile=muscles[e.id]
+  const names=[profile.focus,...profile.primary,...profile.secondary].map(normalize)
+  const term=normalize(query.trim().toLowerCase().replace(/delts?\b/g,'delt').replace(/pecs\b/g,'pec'))
+  const anatomical=Object.entries(muscleAliases).find(([key])=>normalize(key)===term)
+  if(anatomical)return names.some(n=>n.includes(normalize(anatomical[1])))
+  if(['upperchest','lowerchest','uppertraps','lowertraps'].includes(term))return names.some(n=>n.includes(term))
+  const fields=[e.name,...e.aliases,...e.areas,e.equipment,...names,
+    e.area==='Quads'?'quadriceps':e.area==='Abs'?'core':e.area==='Glutes'?'hips':''].map(normalize)
+  return query.split(/[\s-]+/).every(word=>fields.some(f=>f.includes(normalize(word).replace(/s$/,''))))
+}
 function Preview({item,frame=0}) {
   if(item.photos) return <img className="demonstration" loading="lazy"
     src={'/exercises/'+item.photos[frame]} alt={item.name+' · photo '+(frame+1)}/>
@@ -40,6 +57,7 @@ function About({item,close,add,log,openLab,study,added}) {
     <div className="guide-photos"><Preview item={item}/>{item.photos&&<Preview item={item} frame={1}/>}</div>
     {item.photos?<small>Photos · <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noreferrer">Free Exercise DB</a> · {item.credit}</small>:
       <small>AI-generated preview · Equipment and positioning may vary.</small>}
+    <MuscleProfile id={item.id}/>
     <h3>How to perform</h3>
     <ol>{item.steps.map(step=><li key={step}>{step}.</li>)}</ol>
     <div className="filters"><button className="primary" onClick={()=>{close();add(item.id)}}>{added?'Edit target':'Add to split'}</button>
@@ -89,7 +107,7 @@ function Programs({query,adopt}) {
       <p>Sets × reps, per side where applicable. Adjust targets to your level.</p>
       {plan.days.map((d,i)=><details key={i} open={i===0}>
         <summary>Day {i+1} · {d.name}<small>{d.items.length} exercises · ~{Math.round((d.items.reduce((s,t)=>s+t.sets,0)*2.5+5)/5)*5} min</small></summary>
-        {d.items.map(t=><div className="lineup" key={t.id}><span>{lookup[t.id].name}<small>{lookup[t.id].equipment}</small></span>{t.sets} × {t.reps}</div>)}
+        {d.items.map(t=><div className="lineup" key={t.id}><span>{lookup[t.id].name}<small>{muscles[t.id].focus} · {lookup[t.id].equipment}</small></span>{t.sets} × {t.reps}</div>)}
       </details>)}
       <button className="primary wide" onClick={()=>{adopt(plan);preview(null)}}>Use program <Plus size={16}/></button>
       <small>Saves a new split and keeps your previous ones.</small>
@@ -110,7 +128,7 @@ function Exercises({query,planner,update,add,openLab,study,log}) {
     if(button)strip.scrollLeft=button.offsetLeft-(strip.clientWidth-button.clientWidth)/2
   },[group])
   const shown=catalog.filter(e=>(!group||e.areas.includes(group))&&(!kit||kit===e.equipment)&&(!saved||favorites.includes(e.id))&&
-    query.toLowerCase().split(/[\s-]+/).every(word=>normalize([e.name,...e.aliases,...e.areas,e.equipment,e.area==='Quads'?'quadriceps':e.area==='Abs'?'core':e.area==='Glutes'?'hips':''].join(' ')).includes(normalize(word).replace(/s$/,''))))
+    matchesExercise(e,query))
   return <>
     <div className="filters">
       <Filter label="All equipment" value={kit} set={setKit} options={[...new Set(catalog.map(e=>e.equipment))].sort()}/>
@@ -126,12 +144,12 @@ function Exercises({query,planner,update,add,openLab,study,log}) {
       </select>
     </header>
     {!shown.length && <p>{saved&&!favorites.length?'Bookmark exercises to see them here.':'No matches. Try another exercise or clear the filters.'}</p>}
-    <div className="moves">{shown.map(({id,name,equipment,area,view})=>{
+    <div className="moves">{shown.map(({id,name,equipment,view})=>{
       const added=current.items.some(t=>t.id===id)
       const marked=favorites.includes(id)
       return <article key={id}>
         <header><button className="open-photo" aria-label={'Preview '+name} onClick={()=>show(lookup[id])}><Preview item={lookup[id]} frame={1}/>{lookup[id].sprite&&<span className="synthetic">AI preview</span>}</button><button className="square" aria-label={'Bookmark '+name} aria-pressed={marked} onClick={()=>update({favorites:marked?favorites.filter(v=>v!==id):[...favorites,id]})}><Bookmark size={18} fill={marked?'currentColor':'none'}/></button></header>
-        <strong>{name}</strong><small>{group||area} · {equipment}</small>
+        <strong>{name}</strong><span className="focus-area">{muscles[id].focus}</span><small>{equipment}</small>
         <div className="actions"><button className="text-button" onClick={()=>show(lookup[id])}>About</button><button className="text-button" onClick={()=>log(id)}>Log</button>{view&&<><button className="text-button" onClick={()=>study(id)}>3D</button><button className="text-button" onClick={()=>openLab(id)}>Form Lab</button></>}</div>
         <button className={added?'secondary':'primary'} onClick={()=>add(id)}>{added?<Check size={16}/>:<Plus size={16}/>}{added?'Edit target':'Add to split'}</button>
       </article>

@@ -69,3 +69,9 @@ The container builds the static dashboard and serves it with the pose API on por
 - `web/src/fitness.js` defines exercise configurations and the rep state machine.
 - `server.py` serves the frontend and runs frame-level MediaPipe inference.
 - `training/train.py` extracts pose features, fits the baseline and writes evaluation artifacts.
+
+## Muscle profiles
+
+Exercise cards show the training focus. About, Library and Form Lab use web/src/muscles.json, keyed by stable exercise ID. Primary identifies the usual training targets, and secondary lists selected assistants or stabilizers for the pictured variation. These are anatomy-based guides, not measurements of an individual's muscle activation. A regional emphasis does not imply isolation. Run node --test web/catalog.test.mjs after editing the catalog.
+
+References include OpenStax [upper limb](https://openstax.org/books/anatomy-and-physiology/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs), [lower limb](https://openstax.org/books/anatomy-and-physiology/pages/11-6-appendicular-muscles-of-the-pelvic-girdle-and-lower-limbs) and [trunk](https://openstax.org/books/anatomy-and-physiology-2e/pages/11-4-axial-muscles-of-the-abdominal-wall-and-thorax) anatomy, StrengthLog [leg extensions](https://www.strengthlog.com/leg-extension/) and [pull-ups](https://www.strengthlog.com/pull-up/), and research on [bench inclination](https://pubmed.ncbi.nlm.nih.gov/33049982/), [overhead triceps work](https://pubmed.ncbi.nlm.nih.gov/35819335/) and [calf raises](https://pubmed.ncbi.nlm.nih.gov/38156065/).

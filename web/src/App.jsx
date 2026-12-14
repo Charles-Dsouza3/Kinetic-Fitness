@@ -1,3 +1,4 @@
+import MuscleProfile from './MuscleProfile'
 import Account, {JournalStatus} from './Account'
 import {useJournal} from './useJournal'
 import { useEffect, useState } from 'react'
@@ -110,6 +111,7 @@ function Library({ chosen, select, openLab, tone }) {
       <div className="library-stage">
         <Movement key={chosen} exercise={chosen} name={exercise.name} equipment={exercise.equipment} tone={tone} />
         <div className="library-caption"><div><p>{exercise.tip}</p><small>Camera setup · {exercise.view}</small></div><button className="primary" onClick={() => openLab(chosen)}>Analyze a set <ArrowUpRight size={17} aria-hidden="true" /></button></div>
+        <MuscleProfile id={chosen}/>
       </div>
     </div>
   </section>

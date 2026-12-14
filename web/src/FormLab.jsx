@@ -1,3 +1,4 @@
+import MuscleProfile from './MuscleProfile'
 import {setup,supportTracker} from './support.js'
 import {curlTracker} from './curl.js'
 import {speech} from './voice.js'
@@ -193,6 +194,7 @@ export default function FormLab({ journal, selected, onSelect, onSave }) {
         <h2>{data.phase}</h2><p role="status">{data.cue || (!mode&&setup[exercise.id]) || exercise.tip}</p>
         <p className="detail">{setup[exercise.id]&&'Keep the camera still and level. Hold the start briefly before each set. '}{exercise.id==='biceps_curl'&&'Keep one arm in frame. Start down, curl up, then lower. Alternating arms count separately. '}{server?'Frames are sent to the pose service.':'Frames stay on this device.'}</p>
         <button className="secondary" disabled={journal.busy||!journal.ready||Boolean(mode)||Boolean(journal.user&&(!data.reps||saved))} onClick={async()=>{if(!journal.user){journal.show();return}if(await onSave({exercise:selected,reps:data.reps,source:'Form Lab'}))setSaved(true)}}>{!journal.user?'Sign in to save sets':journal.busy?'Saving…':saved?'Saved to journal':'Save set to journal'}</button>
+        <MuscleProfile id={exercise.id} compact/>
       </aside>
     </div>
   </section>
