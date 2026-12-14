@@ -98,5 +98,5 @@ export function useJournal(){
     })
   }
   return {...data,busy,error,ready,refresh,open,code,legacy,save,authenticate,logout,migrate,
-    show:()=>{setError('');setOpen(true)},close:()=>{setCode('');setOpen(false);setError('')}}
+    clearError:()=>setError(''),show:()=>{setError('');setOpen(true)},close:()=>{setCode('');setOpen(false);setError('')}}
 }
