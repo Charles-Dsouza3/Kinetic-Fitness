@@ -2,6 +2,10 @@
 .account {width:min(94vw,880px);max-height:94dvh;padding:0}
 .account::backdrop {background:#090a08ba;backdrop-filter:blur(6px)}
 .account form {display:grid;gap:15px}
+.google-access {margin-bottom:14px}
+.google-access > div {display:grid;justify-items:center;min-height:40px}
+.google-access small {display:flex;align-items:center;gap:12px;margin-top:12px;color:var(--quiet)}
+.google-access small::before,.google-access small::after {content:"";height:1px;flex:1;background:var(--line)}
 .account input {background:var(--field);color:var(--ink);border:1px solid var(--edge);border-radius:7px;padding:11px;width:100%;font-size:1rem}
 .account form div,.cloud-row {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .account code {display:block;padding:16px 10px;background:var(--field);user-select:all;font-size:.86rem;margin:16px 0}

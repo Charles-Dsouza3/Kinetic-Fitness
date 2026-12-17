@@ -22,6 +22,22 @@ Muscle diagrams use react-body-highlighter. See web/public/body-highlighter-lice
 
 ## Journal deployment
 
+### Optional Google sign-in
+
+Create a Web application client in Google Auth Platform. Add the exact site origin
+(`https://kinetic-fitness.onrender.com` for production) to Authorized JavaScript origins.
+Set `GOOGLE_CLIENT_ID` on the API service to its public client ID and redeploy.
+The popup flow needs no client secret or redirect URI. While the Google app is in
+testing, add the intended users as test users. Without the client ID the journal
+continues to offer only password sign-in.
+
+Both Google buttons open the same account for a given verified Google subject.
+Google accounts have their own journals and use Google for recovery. Existing
+password users should keep using their username to access their original sets.
+The reserved `google:` prefix is outside the username grammar. These accounts use
+disabled password and recovery markers and require no schema migration.
+Run `python -m unittest test_google` to check validation with ephemeral test keys.
+
 Provision PostgreSQL and a non-owner login called kinetic_app, then apply schema.sql once as the database owner. Set DATABASE_URL on the API service to the direct TLS connection for kinetic_app, and PGSSLROOTCERT to a trusted CA bundle if it differs from /etc/ssl/certs/ca-certificates.crt. Keep secrets out of source control. Use HTTPS. Without a database connection account operations are unavailable and saves never fall back to local storage. Data is scoped by account in the API and by row-level security on kinetic.entries. Protect the database admin account and configure backups according to your retention requirements.
 
 ## Run locally

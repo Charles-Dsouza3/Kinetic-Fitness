@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 import secrets
 import time
 from collections import deque
@@ -15,11 +16,15 @@ import psycopg
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from fastapi import APIRouter, HTTPException, Request, Response
+from google.auth.exceptions import GoogleAuthError, TransportError
+from google.auth.transport.requests import Request as GoogleRequest
+from google.oauth2.id_token import verify_oauth2_token
 from psycopg.rows import dict_row
 from pydantic import BaseModel, Field, AwareDatetime, SecretStr
 
 router = APIRouter(prefix="/api/journal")
 cookie = "__Host-kinetic"
+challenge_cookie = "__Host-kinetic-google"
 hasher = PasswordHasher(time_cost=2, memory_cost=19456, parallelism=1)
 dummy = hasher.hash(secrets.token_urlsafe(24))
 guard = Lock()
@@ -33,6 +38,10 @@ class Credentials(BaseModel):
     username: str = Field(pattern=r"^[a-zA-Z0-9_.-]{3,40}$")
     password: SecretStr = Field(min_length=12, max_length=128)
     recovery: SecretStr | None = Field(default=None, max_length=128)
+
+
+class GoogleCredential(BaseModel):
+    credential: SecretStr = Field(min_length=1, max_length=8192)
 
 
 class Entry(BaseModel):
@@ -49,11 +58,15 @@ def digest(value):
     return hashlib.sha256(value.encode()).hexdigest()
 
 
-@contextmanager
-def database(request):
+def require_journal(request):
     # Cross-origin forms cannot set this header. No cross-origin API access.
     if request.headers.get("x-kinetic") != "journal" or request.headers.get("sec-fetch-site") == "cross-site":
         raise HTTPException(403, "Open your journal in Kinetic.")
+
+
+@contextmanager
+def database(request):
+    require_journal(request)
     if not os.getenv("DATABASE_URL") or not slots.acquire(timeout=3):
         raise HTTPException(503, "Journal unavailable. Please retry.")
     try:
@@ -101,7 +114,70 @@ def session(db, request):
 def history(db, user):
     rows = db.execute("""SELECT id, logged_at AS "at", exercise, reps, kg, source, unit
         FROM kinetic.entries WHERE owner=%s ORDER BY logged_at DESC, id""", (user["id"],)).fetchall()
+    if user["username"].startswith("google:"):
+        user = {**user, "username": "Google · " + user["username"][7:15]}
     return {"user": user, "records": rows}
+
+
+def start_session(db, user, request, response):
+    token = secrets.token_urlsafe(32)
+    db.execute("DELETE FROM kinetic.sessions WHERE expires<=now() OR digest=%s",
+               (digest(request.cookies.get(cookie, "")),))
+    db.execute("INSERT INTO kinetic.sessions VALUES (%s,%s,now()+interval '14 days')",
+               (digest(token), user["id"]))
+    db.execute("SELECT set_config('kinetic.account', %s, true)", (str(user["id"]),))
+    response.set_cookie(cookie, token, max_age=1209600, secure=True, httponly=True, samesite="lax")
+    return history(db, user)
+
+
+def google_client():
+    value = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    return value if re.fullmatch(r"[0-9]+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com", value) else None
+
+
+@router.get("/google")
+def google_config(request: Request, response: Response):
+    require_journal(request)
+    client = google_client()
+    if not client:
+        return {"clientId": None}
+    challenge = secrets.token_urlsafe(32)
+    response.set_cookie(challenge_cookie, challenge, max_age=900, secure=True, httponly=True, samesite="strict")
+    return {"clientId": client, "nonce": digest(challenge)}
+
+
+@router.post("/account/google")
+def google_account(body: GoogleCredential, request: Request, response: Response):
+    require_journal(request)
+    client = google_client()
+    challenge = request.cookies.get(challenge_cookie)
+    if not client or not challenge:
+        raise HTTPException(401, "Reopen Sign in and try Google again.")
+    limit(request, "google:" + request.client.host)
+    try:
+        transport = GoogleRequest()
+        claims = verify_oauth2_token(body.credential.get_secret_value(),
+                                    lambda *args, **kwargs: transport(*args, **{**kwargs, "timeout": 8}),
+                                    audience=client)
+    except TransportError:
+        raise HTTPException(503, "Google is unavailable. Try again shortly.") from None
+    except (ValueError, GoogleAuthError, KeyError, TypeError):
+        raise HTTPException(401, "Google sign-in failed. Try again.") from None
+    subject = claims.get("sub")
+    if (not isinstance(subject, str) or not subject or claims.get("aud") != client
+            or claims.get("nonce") != digest(challenge)):
+        raise HTTPException(401, "Reopen Sign in and try Google again.")
+
+    # The colon is excluded by Credentials. A password user cannot claim this
+    # namespace, even if their username matches a Google email or display name.
+    name = "google:" + digest(subject)
+    with database(request) as db:
+        db.execute("""INSERT INTO kinetic.accounts(username,password_hash,recovery_hash)
+            VALUES (%s,'!','!') ON CONFLICT (username) DO NOTHING""", (name,))
+        user = db.execute("SELECT id,username FROM kinetic.accounts WHERE username=%s",
+                          (name,)).fetchone()
+        response.delete_cookie(challenge_cookie, secure=True, httponly=True, samesite="strict")
+        return start_session(db, user, request, response)
 
 
 @router.post("/account/{action}")
@@ -131,14 +207,7 @@ def account(action: Literal["register", "login", "recover"], credentials: Creden
                 hasher.verify(user.pop("password_hash") if user else dummy, secret)
             except VerifyMismatchError:
                 raise HTTPException(401, "Check your username and password.") from None
-        token = secrets.token_urlsafe(32)
-        db.execute("DELETE FROM kinetic.sessions WHERE expires<=now() OR digest=%s",
-                   (digest(request.cookies.get(cookie, "")),))
-        db.execute("INSERT INTO kinetic.sessions VALUES (%s,%s,now()+interval '14 days')",
-                   (digest(token), user["id"]))
-        db.execute("SELECT set_config('kinetic.account', %s, true)", (str(user["id"]),))
-        result = history(db, user)
-    response.set_cookie(cookie, token, max_age=1209600, secure=True, httponly=True, samesite="lax")
+        result = start_session(db, user, request, response)
     return {**result, "recovery": recovery}
 
 

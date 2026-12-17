@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {Cloud, RefreshCw, X} from 'lucide-react'
 import './account.css'
+import GoogleAccess from './GoogleAccess.jsx'
 
 export function JournalStatus({journal:j}) {
   const [confirm,setConfirm]=useState(false)
@@ -64,6 +65,8 @@ export default function Account({journal:j}){
     {!j.code&&<button className="square" onClick={j.close} disabled={j.busy} aria-label="Close"><X size={20}/></button>}</header>
     {j.code?<><p>Store this code and your username <b>{j.user.username}</b> in a password manager. This is the only way to reset your password. The code is shown once.</p>
       <code>{j.code}</code><button className="primary" onClick={j.close}>I saved my code</button></>:
+    <>
+    {mode!=='recover'&&<GoogleAccess register={register} journal={j}/>}
     <form onSubmit={submit} onChange={()=>setMismatch(false)}>
       <label>Username<input name="username" value={username} onChange={e=>setUsername(e.target.value)} required autoComplete="username" pattern="[A-Za-z0-9_.\-]{3,40}" title="3–40 letters, numbers, periods, underscores or hyphens" maxLength="40"/></label>
       {mode==='recover'&&<label>Recovery code<input name="recovery" required autoComplete="off" maxLength="128"/></label>}
@@ -74,7 +77,7 @@ export default function Account({journal:j}){
       {mode!=='login'&&<p>Use at least 12 characters. You’ll receive a one-time recovery code.</p>}
       <button className="primary" disabled={j.busy}>{j.busy?'Connecting…':labels[mode]}</button>
       <div>{Object.keys(labels).filter(k=>k!==mode).map(k=><button key={k} type="button" disabled={j.busy} className="text-button" onClick={()=>switchMode(k)}>{labels[k]}</button>)}</div>
-    </form>}
+    </form></>}
     {!mismatch&&j.error&&<p className="notice" role="alert">{j.error}</p>}
     </section>
     </div>
