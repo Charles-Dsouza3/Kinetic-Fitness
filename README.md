@@ -35,7 +35,10 @@ Both Google buttons open the same account for a given verified Google subject.
 Google accounts have their own journals and use Google for recovery. Existing
 password users should keep using their username to access their original sets.
 The reserved `google:` prefix is outside the username grammar. These accounts use
-disabled password and recovery markers and require no schema migration.
+disabled password and recovery markers. For existing installations apply
+`migrations/001_google_display_name.sql` before updating the API. Google sign-in
+refreshes the profile name on the account. Earlier sessions show “Google account”
+until the next sign-in. The name is only a label and never determines account access.
 Run `python -m unittest test_google` to check validation with ephemeral test keys.
 
 Provision PostgreSQL and a non-owner login called kinetic_app, then apply schema.sql once as the database owner. Set DATABASE_URL on the API service to the direct TLS connection for kinetic_app, and PGSSLROOTCERT to a trusted CA bundle if it differs from /etc/ssl/certs/ca-certificates.crt. Keep secrets out of source control. Use HTTPS. Without a database connection account operations are unavailable and saves never fall back to local storage. Data is scoped by account in the API and by row-level security on kinetic.entries. Protect the database admin account and configure backups according to your retention requirements.

@@ -48,14 +48,27 @@ class GoogleTest(unittest.TestCase):
                 db = MagicMock()
                 database.return_value.__enter__.return_value = db
                 username = "google:" + journal.digest("123")
-                db.execute.return_value.fetchone.return_value = {"id": "test", "username": username}
+                db.execute.return_value.fetchone.return_value = {
+                    "id": "test", "username": username, "display_name": "Zoë Lee"}
                 db.execute.return_value.fetchall.return_value = []
-                result = submit({})
+                result = submit({"name": " Zoë  Lee "})
+                self.assertEqual(result["user"]["username"], "Zoë Lee")
                 self.assertEqual(result["user"]["id"], "test")
                 self.assertNotIn(username, str(result))
-                self.assertEqual(db.execute.call_args_list[0].args[1], (username,))
+                self.assertEqual(db.execute.call_args_list[0].args[1], (username, "Zoë Lee"))
                 with self.assertRaises(ValidationError):
                     journal.Credentials(username=username, password="samplepassword")
+
+    def test_display_names(self):
+        self.assertEqual(journal.google_display_name({"given_name":"Ali", "family_name":"Khan"}), "Ali Khan")
+        self.assertIsNone(journal.google_display_name({"name":"  ", "email":"private@example.com"}))
+        db = MagicMock()
+        db.execute.return_value.fetchall.return_value = []
+        for name, display, expected in [("google:abc", None, "Google account"),
+                                        ("google:abc", "Sam Lee", "Sam Lee"),
+                                        ("sam", None, "sam")]:
+            result = journal.history(db, {"id":"test", "username":name, "display_name":display})
+            self.assertEqual(result["user"], {"id":"test", "username":expected})
 
     def test_disabled(self):
         with patch.dict(os.environ, GOOGLE_CLIENT_ID=""):

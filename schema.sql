@@ -2,6 +2,7 @@ CREATE SCHEMA IF NOT EXISTS kinetic;
 CREATE TABLE kinetic.accounts (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  username text NOT NULL UNIQUE,
+ display_name text,
  password_hash text NOT NULL,
  recovery_hash text NOT NULL,
  created_at timestamptz NOT NULL DEFAULT now()

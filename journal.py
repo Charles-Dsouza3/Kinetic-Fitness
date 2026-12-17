@@ -102,7 +102,7 @@ def limit(request, name):
 
 
 def session(db, request):
-    row = db.execute("""SELECT a.id, a.username FROM kinetic.accounts a
+    row = db.execute("""SELECT a.id, a.username, a.display_name FROM kinetic.accounts a
         JOIN kinetic.sessions s ON a.id=s.owner WHERE s.digest=%s AND s.expires>now()""",
         (digest(request.cookies.get(cookie, "")),)).fetchone()
     if not row:
@@ -114,9 +114,19 @@ def session(db, request):
 def history(db, user):
     rows = db.execute("""SELECT id, logged_at AS "at", exercise, reps, kg, source, unit
         FROM kinetic.entries WHERE owner=%s ORDER BY logged_at DESC, id""", (user["id"],)).fetchall()
-    if user["username"].startswith("google:"):
-        user = {**user, "username": "Google · " + user["username"][7:15]}
-    return {"user": user, "records": rows}
+    label = user["username"]
+    if label.startswith("google:"):
+        label = user.get("display_name") or "Google account"
+    return {"user": {"id": user["id"], "username": label}, "records": rows}
+
+
+def google_display_name(claims):
+    def clean(key):
+        value = claims.get(key)
+        return " ".join(value.replace("\x00", "").split()) if isinstance(value, str) else ""
+
+    name = clean("name") or " ".join(filter(None, (clean("given_name"), clean("family_name"))))
+    return name[:150] or None
 
 
 def start_session(db, user, request, response):
@@ -172,10 +182,11 @@ def google_account(body: GoogleCredential, request: Request, response: Response)
     # namespace, even if their username matches a Google email or display name.
     name = "google:" + digest(subject)
     with database(request) as db:
-        db.execute("""INSERT INTO kinetic.accounts(username,password_hash,recovery_hash)
-            VALUES (%s,'!','!') ON CONFLICT (username) DO NOTHING""", (name,))
-        user = db.execute("SELECT id,username FROM kinetic.accounts WHERE username=%s",
-                          (name,)).fetchone()
+        user = db.execute("""INSERT INTO kinetic.accounts AS a
+            (username,password_hash,recovery_hash,display_name)
+            VALUES (%s,'!','!',%s) ON CONFLICT (username) DO UPDATE
+            SET display_name=COALESCE(EXCLUDED.display_name, a.display_name)
+            RETURNING id,username,display_name""", (name, google_display_name(claims))).fetchone()
         response.delete_cookie(challenge_cookie, secure=True, httponly=True, samesite="strict")
         return start_session(db, user, request, response)
 
