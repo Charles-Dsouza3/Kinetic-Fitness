@@ -12,7 +12,7 @@ export default function Appearance({ preference, change }) {
       {appearanceOptions.map(({value, label}) => {
         const Icon = icons[value]
         return <label key={value} title={label}>
-          <input type="radio" name="appearance" value={value} checked={preference === value} onChange={() => change(value)} aria-label={label} />
+          <input type="radio" name="appearance" value={value} checked={preference === value} onChange={event => change(value, event.currentTarget)} aria-label={label} />
           <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
         </label>
       })}

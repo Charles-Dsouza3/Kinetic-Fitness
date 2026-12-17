@@ -1,4 +1,6 @@
 import { useLayoutEffect, useState, useSyncExternalStore } from 'react'
+import { flushSync } from 'react-dom'
+import { revealTheme } from './themeReveal.js'
 
 const storageKey = 'kinetic-appearance'
 const query = matchMedia('(prefers-color-scheme: dark)')
@@ -49,9 +51,12 @@ export function useAppearance() {
     }
   }, [])
 
-  function change(next) {
-    setPreference(next)
-    try { localStorage.setItem(storageKey, next) } catch { /* The selection still applies to this page. */ }
+  function change(next, picker) {
+    revealTheme(picker, next === 'system' ? systemTone() : next, () => {
+      // Commit the entire React tree before the browser captures the new view.
+      flushSync(() => setPreference(next))
+      try { localStorage.setItem(storageKey, next) } catch { /* The selection still applies to this page. */ }
+    })
   }
 
   return { preference, tone, change }
