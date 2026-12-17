@@ -15,6 +15,8 @@
         const light = saved === 'light' || (saved === 'system' && !matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.dataset.kineticTheme = light ? 'light' : 'dark'
         if (light) document.querySelector('meta[name="theme-color"]').content = '#f5f1e9'
+        // Keep the current palette once for users of the retired System option.
+        if (saved === 'system') localStorage.setItem('kinetic-appearance', light ? 'light' : 'dark')
       } catch {}
     </script>
     <title>Kinetic</title>

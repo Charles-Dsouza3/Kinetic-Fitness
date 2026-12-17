@@ -1,13 +1,11 @@
-import { useLayoutEffect, useState, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { revealTheme } from './themeReveal.js'
 
 const storageKey = 'kinetic-appearance'
-const query = matchMedia('(prefers-color-scheme: dark)')
 
 export const appearanceOptions = [
   { value: 'light', label: 'Light' },
-  { value: 'system', label: 'System' },
   { value: 'dark', label: 'Dark' },
 ]
 
@@ -20,19 +18,8 @@ function readPreference() {
   catch { return 'dark' }
 }
 
-function subscribeSystem(callback) {
-  query.addEventListener('change', callback)
-  return () => query.removeEventListener('change', callback)
-}
-
-function systemTone() {
-  return query.matches ? 'dark' : 'light'
-}
-
 export function useAppearance() {
-  const [preference, setPreference] = useState(readPreference)
-  const system = useSyncExternalStore(subscribeSystem, systemTone)
-  const tone = preference === 'system' ? system : preference
+  const [tone, setPreference] = useState(readPreference)
 
   useLayoutEffect(() => {
     document.documentElement.dataset.kineticTheme = tone
@@ -52,12 +39,12 @@ export function useAppearance() {
   }, [])
 
   function change(next, picker) {
-    revealTheme(picker, next === 'system' ? systemTone() : next, () => {
+    revealTheme(picker, next, () => {
       // Commit the entire React tree before the browser captures the new view.
       flushSync(() => setPreference(next))
       try { localStorage.setItem(storageKey, next) } catch { /* The selection still applies to this page. */ }
     })
   }
 
-  return { preference, tone, change }
+  return { preference: tone, tone, change }
 }

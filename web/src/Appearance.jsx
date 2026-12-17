@@ -1,7 +1,7 @@
-import { Monitor, Moon, Sun } from 'lucide-react'
+import { Moon, Sun } from 'lucide-react'
 import { appearanceOptions } from './useAppearance.js'
 
-const icons = { light: Sun, system: Monitor, dark: Moon }
+const icons = { light: Sun, dark: Moon }
 
 export default function Appearance({ preference, change }) {
   const position = appearanceOptions.findIndex(option => option.value === preference)
