@@ -1,5 +1,7 @@
 # Kinetic
 
+[Open Kinetic](https://kinetic-fitness.onrender.com/)
+
 Kinetic is a React workout dashboard with a Python pose service. It includes 226 exercises across 12 muscle groups, nine editable programs, five rotatable 3D movement demos, a rest timer, and an account-based training journal with CSV export. Form Lab analyzes a selected exercise from a webcam or a continuous video clip and displays a skeleton overlay, provisional rep counts, elbow angle, last-rep elbow range, and optional voice cues. Use the recommended camera view and keep the active joints visible.
 
 Form Lab defaults to on-device MediaPipe Pose Landmarker Lite in a worker. It loads the model from web/public/pose_lite.task (Google MediaPipe pose_landmarker_lite float16 v1) and the runtime from @mediapipe/tasks-vision. Selecting Server before analysis instead sends JPEG frames one at a time to the same-origin pose API for processing in memory. No video frames are stored in the journal.
